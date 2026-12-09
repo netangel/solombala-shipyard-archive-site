@@ -842,6 +842,10 @@ a.stat:hover { text-decoration: none; background: var(--color-accent-100); }
 .toolbar__fit { display: grid; place-items: center; padding: var(--space-2) var(--space-3); }
 .toolbar__fit[aria-pressed="true"] { color: var(--color-accent-400); }
 .toolbar [data-zoom-level] { min-width: 62px; font-variant-numeric: tabular-nums; }
+// Пока догружается полный PNG, у процента масштаба мигает многоточие
+.stage[data-loading] .stage__frame { cursor: progress; }
+.stage[data-loading] [data-zoom-level]::after { content: "…"; animation: stage-loading 1s steps(2) infinite; }
+@keyframes stage-loading { 50% { opacity: 0; } }
 .toolbar button:hover,
 .toolbar a:hover { background: var(--color-neutral-800); color: #fff; text-decoration: none; }
 .toolbar .toolbar__download { color: var(--color-accent-400); }
@@ -903,7 +907,7 @@ a.stat:hover { text-decoration: none; background: var(--color-accent-100); }
 }
 .spec dt { font-family: var(--font-mono); font-size: 11px; font-weight: 400; letter-spacing: 0.12em; text-transform: uppercase; color: var(--color-neutral-700); }
 .spec dd { margin: 0; font-size: 14px; overflow-wrap: anywhere; }
-// Заглушки: данные, которых генератор пока не пишет в front-matter
+// Заглушка: дата, которой генератор пока не пишет в front-matter
 .spec dd.mock { color: var(--color-neutral-600); }
 .spec__sub {
   display: block;
