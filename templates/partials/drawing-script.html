@@ -1,12 +1,33 @@
-{# Зум и клавиатурная навигация просмотрщика (1h). #}
+{# Зум, страницы и клавиатурная навигация просмотрщика (1h).
+   Сначала показывается превью 2000 px; полный PNG (data-full) загружается
+   в фоне при первом увеличении и подменяет превью, когда готов. #}
 <script>
 (function () {
   var frame = document.getElementById("stage-frame");
   var img = document.getElementById("stage-image");
   if (!frame || !img) return;
+  var stage = frame.closest(".stage");
   var levels = [50, 75, 100, 150, 200, 300];
   var idx = 2;
   var readout = document.querySelector("[data-zoom-level]");
+  var download = document.getElementById("stage-download");
+  var fullRequest = 0;
+
+  // Полный PNG текущей страницы: грузится один раз, подменяет превью после загрузки
+  function loadFull() {
+    var full = img.dataset.full;
+    if (!full || img.src === full || img.dataset.fullLoading === full) return;
+    var request = ++fullRequest;
+    img.dataset.fullLoading = full;
+    if (stage) stage.dataset.loading = "true";
+    var pre = new Image();
+    pre.onload = pre.onerror = function (e) {
+      if (request !== fullRequest) return; // страницу уже сменили
+      if (stage) delete stage.dataset.loading;
+      if (e.type === "load") img.src = full;
+    };
+    pre.src = full;
+  }
 
   function apply() {
     frame.dataset.zoom = "fill";
@@ -15,7 +36,27 @@
     if (readout) readout.textContent = levels[idx] + "%";
     var f = document.querySelector("[data-zoom-fit]");
     if (f) f.setAttribute("aria-pressed", "false");
+    if (levels[idx] >= 100) loadFull();
   }
+
+  // Страницы многостраничного чертежа открываются в просмотрщике;
+  // ссылка на полный PNG остаётся для открытия в новой вкладке
+  document.querySelectorAll(".pages__item[data-full]").forEach(function (item) {
+    item.addEventListener("click", function (e) {
+      if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      e.preventDefault();
+      document.querySelectorAll(".pages__item").forEach(function (other) {
+        other.setAttribute("aria-current", other === item ? "true" : "false");
+      });
+      fullRequest++;
+      if (stage) delete stage.dataset.loading;
+      delete img.dataset.fullLoading;
+      img.dataset.full = item.dataset.full;
+      img.src = item.dataset.preview || item.dataset.full;
+      if (download) download.href = item.dataset.full;
+      if (frame.dataset.zoom === "fill" && levels[idx] >= 100) loadFull();
+    });
+  });
   function fit() {
     frame.dataset.zoom = "fit";
     img.style.width = "100%";
