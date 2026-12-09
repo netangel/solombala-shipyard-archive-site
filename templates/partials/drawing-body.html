@@ -2,7 +2,8 @@
    Включается из drawing.html и из page.html (когда лист не объявил template).
    Данные: extra.directory_name, extra.png_file, extra.tif_file, extra.thumbnail,
    extra.preview (превью 2000 px), extra.png_file_pages и png_file_pages_preview,
-   extra.page_count, scan_dpi, scan_size, source_size, png_size, file_size.
+   extra.page_count, scan_size, png_size, file_size
+   (scan_dpi и source_size генератор пишет, но они пока скрыты — см. «Учётные данные»).
    Просмотрщик показывает превью, а полный PNG догружает при увеличении
    (drawing-script.html). Если превью нет или оно не загрузилось — сразу полный PNG.
    Строки без данных не выводятся; заглушкой (.mock) осталась только дата. #}
@@ -119,14 +120,12 @@
                     {% elif page.extra.scan_year %}<dd>{{ page.extra.scan_year }}</dd>
                     {% else %}<dd class="mock">1963 · по описи папки</dd>{% endif %}
                 </div>
-                {% if page.extra.source_size %}
-                <div class="spec__row"><dt>Лист</dt><dd>{{ page.extra.source_size }}</dd></div>
-                {% endif %}
-                {% if page.extra.scan_dpi or page.extra.scan_size %}
-                <div class="spec__row">
-                    <dt>Скан</dt>
-                    <dd>{{ page.extra.scan_dpi | default(value="") }}{% if page.extra.scan_dpi and page.extra.scan_size %} · {% endif %}{{ page.extra.scan_size | default(value="") }}</dd>
-                </div>
+                {# Размер листа (source_size) и DPI (scan_dpi) пока не выводятся: у обработанных
+                   TIF DPI, скорее всего, вдвое больше настоящего (Optimize-Tiff уменьшал пиксели,
+                   но не DPI), и миллиметры выходят вдвое меньше. Вернуть строку «Лист» и DPI
+                   в «Скан», когда DPI в метаданных сверят с оригиналами. #}
+                {% if page.extra.scan_size %}
+                <div class="spec__row"><dt>Скан</dt><dd>{{ page.extra.scan_size }}</dd></div>
                 {% endif %}
                 <div class="spec__row">
                     <dt>Листов</dt>
