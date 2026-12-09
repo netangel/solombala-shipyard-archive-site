@@ -7,6 +7,7 @@
   var img = document.getElementById("stage-image");
   if (!frame || !img) return;
   var stage = frame.closest(".stage");
+  // Масштаб — в процентах от ширины кадра
   var levels = [50, 75, 100, 150, 200, 300];
   var idx = 2;
   var readout = document.querySelector("[data-zoom-level]");
@@ -29,10 +30,17 @@
     pre.src = full;
   }
 
+  // Масштаб в процентах от ширины кадра. Центр видимой области остаётся на месте.
+  // Кадр сохраняет высоту, которая была в режиме «вписано», то есть при загрузке
   function apply() {
+    var cx = (frame.scrollLeft + frame.clientWidth / 2) / Math.max(frame.scrollWidth, 1);
+    var cy = (frame.scrollTop + frame.clientHeight / 2) / Math.max(frame.scrollHeight, 1);
+    if (frame.dataset.zoom === "fit") frame.style.height = frame.offsetHeight + "px";
     frame.dataset.zoom = "fill";
     img.style.width = levels[idx] + "%";
     img.style.maxHeight = "none";
+    frame.scrollLeft = cx * frame.scrollWidth - frame.clientWidth / 2;
+    frame.scrollTop = cy * frame.scrollHeight - frame.clientHeight / 2;
     if (readout) readout.textContent = levels[idx] + "%";
     var f = document.querySelector("[data-zoom-fit]");
     if (f) f.setAttribute("aria-pressed", "false");
@@ -57,24 +65,69 @@
       if (frame.dataset.zoom === "fill" && levels[idx] >= 100) loadFull();
     });
   });
+  function isFit() { return frame.dataset.zoom === "fit"; }
+
+  // Настоящий масштаб в режиме «вписано»: картинку ограничивает ширина кадра
+  // или высота (max-height), смотря что раньше
+  function fitPercent() {
+    var w = frame.clientWidth;
+    if (!img.naturalWidth || !img.naturalHeight || !w) return 100;
+    var maxH = parseFloat(getComputedStyle(img).maxHeight) || Infinity;
+    var shown = Math.min(w, maxH * img.naturalWidth / img.naturalHeight);
+    return Math.max(1, Math.round(shown / w * 100));
+  }
+
+  function showFitPercent() {
+    if (isFit() && readout) readout.textContent = "вписано · " + fitPercent() + "%";
+  }
+
   function fit() {
     frame.dataset.zoom = "fit";
+    frame.style.height = "";
     img.style.width = "100%";
     img.style.maxHeight = "";
     idx = 2;
-    if (readout) readout.textContent = "вписано";
+    showFitPercent();
     var f = document.querySelector("[data-zoom-fit]");
     if (f) f.setAttribute("aria-pressed", "true");
+  }
+
+  // Из режима «вписано» «+» и «−» идут к ближайшему уровню больше или меньше
+  // настоящего масштаба: уровень, равный ему, ничего бы не изменил
+  function zoomIn() {
+    if (isFit()) {
+      var p = fitPercent();
+      idx = levels.length - 1;
+      for (var i = 0; i < levels.length; i++) { if (levels[i] > p) { idx = i; break; } }
+    } else {
+      idx = Math.min(idx + 1, levels.length - 1);
+    }
+    apply();
+  }
+  function zoomOut() {
+    if (isFit()) {
+      var p = fitPercent();
+      var below = -1;
+      for (var i = levels.length - 1; i >= 0; i--) { if (levels[i] < p) { below = i; break; } }
+      if (below < 0) return; // меньше вписанного уменьшать некуда
+      idx = below;
+    } else {
+      idx = Math.max(idx - 1, 0);
+    }
+    apply();
   }
 
   var zin = document.querySelector("[data-zoom-in]");
   var zout = document.querySelector("[data-zoom-out]");
   var zfit = document.querySelector("[data-zoom-fit]");
-  if (zin) zin.addEventListener("click", function () { idx = Math.min(idx + 1, levels.length - 1); apply(); });
-  if (zout) zout.addEventListener("click", function () { idx = Math.max(idx - 1, 0); apply(); });
+  if (zin) zin.addEventListener("click", zoomIn);
+  if (zout) zout.addEventListener("click", zoomOut);
   if (zfit) zfit.addEventListener("click", fit);
   if (zfit) zfit.setAttribute("aria-pressed", "true");
-  if (readout) readout.addEventListener("click", apply);
+  if (readout) readout.addEventListener("click", function () { idx = 2; apply(); });
+  // Процент зависит от пропорций картинки и размера окна
+  img.addEventListener("load", showFitPercent);
+  window.addEventListener("resize", showFitPercent);
   fit();
 
   document.addEventListener("keydown", function (e) {
