@@ -29,10 +29,15 @@
     pre.src = full;
   }
 
+  // Масштаб в процентах от ширины кадра. Центр видимой области остаётся на месте
   function apply() {
+    var cx = (frame.scrollLeft + frame.clientWidth / 2) / Math.max(frame.scrollWidth, 1);
+    var cy = (frame.scrollTop + frame.clientHeight / 2) / Math.max(frame.scrollHeight, 1);
     frame.dataset.zoom = "fill";
     img.style.width = levels[idx] + "%";
     img.style.maxHeight = "none";
+    frame.scrollLeft = cx * frame.scrollWidth - frame.clientWidth / 2;
+    frame.scrollTop = cy * frame.scrollHeight - frame.clientHeight / 2;
     if (readout) readout.textContent = levels[idx] + "%";
     var f = document.querySelector("[data-zoom-fit]");
     if (f) f.setAttribute("aria-pressed", "false");

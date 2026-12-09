@@ -18,6 +18,9 @@
 {% set page_previews = page.extra.png_file_pages_preview | default(value=[]) %}
 
 <div class="stage">
+    {# Кадр и панель масштаба — отдельный блок: панель висит над кадром,
+       а не над лентой страниц ниже #}
+    <div class="stage__view">
     <div class="stage__frame" id="stage-frame" data-zoom="fit">
         {% if sheet %}
         <img id="stage-image"
@@ -50,6 +53,7 @@
         {% endif %}
     </div>
     {% endif %}
+    </div>
 
     {% if page.extra.multi_page and page.extra.png_file_pages %}
     <div class="pages" role="list" aria-label="Листы документа">
