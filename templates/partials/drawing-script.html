@@ -30,10 +30,12 @@
     pre.src = full;
   }
 
-  // Масштаб в процентах от ширины кадра. Центр видимой области остаётся на месте
+  // Масштаб в процентах от ширины кадра. Центр видимой области остаётся на месте.
+  // Кадр сохраняет высоту, которая была в режиме «вписано», то есть при загрузке
   function apply() {
     var cx = (frame.scrollLeft + frame.clientWidth / 2) / Math.max(frame.scrollWidth, 1);
     var cy = (frame.scrollTop + frame.clientHeight / 2) / Math.max(frame.scrollHeight, 1);
+    if (frame.dataset.zoom === "fit") frame.style.height = frame.offsetHeight + "px";
     frame.dataset.zoom = "fill";
     img.style.width = levels[idx] + "%";
     img.style.maxHeight = "none";
@@ -81,6 +83,7 @@
 
   function fit() {
     frame.dataset.zoom = "fit";
+    frame.style.height = "";
     img.style.width = "100%";
     img.style.maxHeight = "";
     idx = 2;

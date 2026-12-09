@@ -797,7 +797,12 @@ a.stat:hover { text-decoration: none; background: var(--color-accent-100); }
   max-height: 78vh;
 }
 .stage__view { position: relative; }
+// Flex и margin: auto ставят уменьшенную картинку в центр кадра, а увеличенная
+// прокручивается целиком (авто-отступы при переполнении становятся нулевыми)
+.stage__frame { display: flex; }
 .stage__frame img {
+  flex: none;
+  margin: auto;
   width: 100%;
   max-height: 78vh;
   object-fit: contain;
@@ -1121,7 +1126,7 @@ a.stat:hover { text-decoration: none; background: var(--color-accent-100); }
 @media print {
   .site-header, .site-footer, .pager, .search, .toolbar, .viewer-bar { display: none; }
   .stage { background: #fff; padding: 0; }
-  .stage__frame { border: 0; background: #fff; max-height: none; overflow: visible; }
+  .stage__frame { border: 0; background: #fff; max-height: none; height: auto !important; overflow: visible; }
   .stage__frame img { max-height: none; }
   .record > * { border-right: 0; }
 }
