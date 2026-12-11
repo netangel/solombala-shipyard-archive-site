@@ -3,13 +3,24 @@
 {# Категории — текстовый указатель, как в конце книги (1i) #}
 
 {% block content %}
-{# Tera 2 не умеет добавлять элемент в массив, поэтому копим буквы строкой #}
-{% set_global letters = "" %}
+{# Zola сортирует термины по slug (латинской транслитерации), поэтому по алфавиту
+   пересортировываем сами. Tera 2 не умеет добавлять элемент в массив, поэтому копим
+   строку записей «ключ §название§ссылка§число», разделитель записей «¶».
+   Ключ — название в нижнем регистре, ё = е; пробел заменён на «!», чтобы
+   «Бак» шёл перед «Бак Носовой», а тот — перед «Бакен». #}
+{% set_global joined = "" %}
 {% for term in terms %}
-{% set_global letters = letters ~ (term.name | truncate(length=1, end="") | upper) ~ "|" %}
+{% set key = term.name | lower | replace(from="ё", to="е") | replace(from=" ", to="!") %}
+{% set_global joined = joined ~ key ~ " §" ~ term.name ~ "§" ~ term.permalink ~ "§" ~ (term.pages | length) ~ "¶" %}
 {% endfor %}
+{% set_global records = [] %}
+{% set_global letters = "" %}
 {% set_global sorted_letters = [] %}
 {% if terms | length > 0 %}
+{% set_global records = joined | trim_end(pat="¶") | split(pat="¶") | sort %}
+{% for record in records %}
+{% set_global letters = letters ~ (record | truncate(length=1, end="") | upper) ~ "|" %}
+{% endfor %}
 {% set_global sorted_letters = letters | trim_end(pat="|") | split(pat="|") | unique | sort %}
 {% endif %}
 {% set_global tagged = 0 %}
@@ -28,7 +39,7 @@
         </p>
         <div class="alpha">
             {% for letter in sorted_letters %}
-            <a href="#g-{{ letter | slugify }}">{{ letter }}</a>
+            <a href="#g-{{ letter }}">{{ letter }}</a>
             {% endfor %}
             <span style="margin-left:auto" class="label">
                 {{ terms | length }} терминов · <a href="{{ get_url(path='vedomost') | safe }}">ведомость →</a>
@@ -38,12 +49,15 @@
 
     <div class="index-cols">
         {% for letter in sorted_letters %}
-        <section class="index-group" id="g-{{ letter | slugify }}">
+        <section class="index-group" id="g-{{ letter }}">
             <h2>{{ letter }}</h2>
             <p class="run">
-                {%- for term in terms -%}
-                {%- if term.name | truncate(length=1, end="") | upper == letter -%}
-                <a href="{{ term.permalink }}">{{ term.name }}</a>&nbsp;<span class="run__count">{{ term.pages | length }}</span>{% if not loop.last %}, {% endif %}
+                {%- set_global first = true -%}
+                {%- for record in records -%}
+                {%- if record | truncate(length=1, end="") | upper == letter -%}
+                {%- set parts = record | split(pat="§") -%}
+                {% if not first %}, {% endif %}<a href="{{ parts[2] | safe }}">{{ parts[1] }}</a>&nbsp;<span class="run__count">{{ parts[3] }}</span>
+                {%- set_global first = false -%}
                 {%- endif -%}
                 {%- endfor -%}
             </p>
