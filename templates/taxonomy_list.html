@@ -43,7 +43,7 @@
             <p class="run">
                 {%- for term in terms -%}
                 {%- if term.name | truncate(length=1, end="") | upper == letter -%}
-                <a href="{{ term.permalink }}">{{ term.name }}</a> <span class="run__count">{{ term.pages | length }}</span>{% if not loop.last %}, {% endif %}
+                <a href="{{ term.permalink }}">{{ term.name }}</a>&nbsp;<span class="run__count">{{ term.pages | length }}</span>{% if not loop.last %}, {% endif %}
                 {%- endif -%}
                 {%- endfor -%}
             </p>
