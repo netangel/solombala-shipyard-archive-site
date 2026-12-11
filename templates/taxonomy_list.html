@@ -21,7 +21,14 @@
 {% for record in records %}
 {% set_global letters = letters ~ (record | truncate(length=1, end="") | upper) ~ "|" %}
 {% endfor %}
-{% set_global sorted_letters = letters | trim_end(pat="|") | split(pat="|") | unique | sort %}
+{# Порядок групп: цифры, русские буквы, латинские в конце #}
+{% set_global head = "" %}
+{% set_global tail = "" %}
+{% for letter in letters | trim_end(pat="|") | split(pat="|") | unique | sort %}
+{% if letter in "ABCDEFGHIJKLMNOPQRSTUVWXYZ" %}{% set_global tail = tail ~ letter ~ "|" %}{% else %}{% set_global head = head ~ letter ~ "|" %}{% endif %}
+{% endfor %}
+{% set_global ordered = head ~ tail %}
+{% set_global sorted_letters = ordered | trim_end(pat="|") | split(pat="|") %}
 {% endif %}
 {% set_global tagged = 0 %}
 {% for term in terms %}{% set_global tagged = tagged + (term.pages | length) %}{% endfor %}
